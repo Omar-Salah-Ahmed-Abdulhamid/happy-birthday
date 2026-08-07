@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Zahra!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=block" as="style">
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=block" rel="stylesheet">
+    <style>
+        :root {
+            --cake-scale: 1;
+        }
+        @media (max-width: 768px) { :root { --cake-scale: 0.85; } }
+        @media (max-width: 480px) { :root { --cake-scale: 0.7; } }
+        @media (max-width: 360px) { :root { --cake-scale: 0.55; } }
+
+        body {
+            background-color: #f7b2c2; 
+            min-height: 100dvh; 
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            margin: 0;
+            padding: 20px;
+            position: relative;
+        }
+
+        .bg-particles {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            pointer-events: none;
+            z-index: 0;
+            transition: transform 0.1s ease-out;
+        }
+
+        @keyframes floatParticle {
+            0%, 100% { transform: translateY(0) rotate(var(--rot-start)); }
+            50% { transform: translateY(var(--float-dist)) rotate(var(--rot-end)); }
+        }
+
+        .bg-particle {
+            position: absolute;
+            border-radius: 50%;
+        }
+        .bp-white { background-color: rgba(255, 255, 255, 0.8); }
+        .bp-pink { background-color: #e58598; opacity: 0.6; }
+        .bp-square { border-radius: 3px; transform: rotate(45deg); }
+
+        .cake-container {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 2rem;
+            z-index: 10;
+            transform: scale(var(--cake-scale)); 
+            transform-origin: bottom center;
+            transition: filter 0.3s ease;
+        }
+
+        .cake-interactive {
+            cursor: pointer;
+            animation: pulseCake 2s infinite alternate ease-in-out;
+        }
+        .cake-interactive:hover {
+            filter: brightness(1.1);
+        }
+
+        @keyframes pulseCake {
+            0% { transform: scale(var(--cake-scale)); }
+            100% { transform: scale(calc(var(--cake-scale) * 1.02)); }
+        }
+
+        .candle-container {
+            position: relative;
+            z-index: 5;
+            transform: translateY(-150vh);
+            opacity: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: -8px; 
+        }
+
+        .candle {
+            width: 12px;
+            height: 50px;
+            background-color: #fff;
+            border-radius: 6px; 
+            position: relative;
+            background-image: 
+                linear-gradient(to right, rgba(0,0,0,0.15) 0%, transparent 30%, transparent 70%, rgba(0,0,0,0.1) 100%),
+                linear-gradient(to bottom, transparent 40%, #ffb6c1 40%, #ffb6c1 46%, transparent 46%);
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .flame {
+            width: 14px;
+            height: 24px;
+            background-color: #f9ca24;
+            border-radius: 50% 50% 20% 20%;
+            box-shadow: 0 0 15px #f9ca24, 0 0 30px #f0932b, 0 0 50px #ff6b6b;
+            position: absolute;
+            top: -22px;
+            opacity: 0;
+            transform: scale(0);
+        }
+
+        /* =========================================
+           الكريمة الواقعية (انتشار وانسياب بطيء)
+           ========================================= */
+        .icing-wrapper {
+            position: relative;
+            width: 230px; 
+            height: 30px;
+            z-index: 4;
+            transform: translateY(-150vh);
+            opacity: 0;
+            margin-bottom: -5px; 
+            filter: url(#goo) drop-shadow(0 4px 5px rgba(0,0,0,0.15)); 
+        }
+
+        .icing {
+            width: 65%;
+            margin: 0 auto;
+            height: 30px;
+            background-color: #fff;
+            border-radius: 30px; 
+            position: relative;
+            z-index: 2;
+            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); 
+        }
+
+        .animate-flow .icing {
+            width: 100%;
+            height: 25px; 
+            border-radius: 20px 20px 8px 8px;
+        }
+
+        .drip {
+            position: absolute;
+            background-color: #fff;
+            border-radius: 20px; 
+            top: 15px;
+            height: 0; 
+            opacity: 0;
+        }
+
+        .drip-1 { left: 6%; width: 18px; --final-height: 55px; }
+        .drip-2 { left: 20%; width: 24px; --final-height: 40px; }
+        .drip-3 { left: 40%; width: 20px; --final-height: 65px; }
+        .drip-4 { left: 60%; width: 26px; --final-height: 35px; }
+        .drip-5 { left: 78%; width: 18px; --final-height: 52px; }
+        .drip-6 { left: 90%; width: 15px; --final-height: 42px; }
+
+        @keyframes flowDrip {
+            0% { height: 0; opacity: 1; transform: scaleY(0.8); top: 10px; }
+            100% { height: var(--final-height); opacity: 1; transform: scaleY(1); top: 15px; }
+        }
+
+        .animate-flow .drip-1 { animation: flowDrip 1.2s ease-in-out forwards 0.2s; }
+        .animate-flow .drip-2 { animation: flowDrip 1.5s ease-in-out forwards 0.5s; }
+        .animate-flow .drip-3 { animation: flowDrip 1.3s ease-in-out forwards 0.1s; }
+        .animate-flow .drip-4 { animation: flowDrip 1.6s ease-in-out forwards 0.4s; }
+        .animate-flow .drip-5 { animation: flowDrip 1.4s ease-in-out forwards 0.6s; }
+        .animate-flow .drip-6 { animation: flowDrip 1.1s ease-in-out forwards 0.3s; }
+
+        /* =========================================
+           طبقات الكيكة (3D & Baked Look)
+           ========================================= */
+        .layer {
+            width: 220px;
+            height: 34px; 
+            background: linear-gradient(to right, #5c3528 0%, #9c6c5d 12%, #ad7b69 50%, #8b5a4b 88%, #4a281d 100%);
+            position: relative;
+            transform: translateY(-150vh);
+            opacity: 0;
+            z-index: 3;
+            box-shadow: inset 0 -6px 8px rgba(0,0,0,0.25), inset 0 2px 3px rgba(255,255,255,0.15);
+        }
+        
+        .layer-top { 
+            width: 216px; 
+            border-radius: 12px 12px 6px 6px; 
+        }
+        
+        .layer-middle {
+            width: 220px;
+            border-radius: 6px;
+        }
+
+        .layer-bottom { 
+            width: 224px; 
+            height: 38px; 
+            border-radius: 6px 6px 12px 12px; 
+            box-shadow: inset 0 -4px 6px rgba(0,0,0,0.3); 
+        }
+
+        .plate {
+            width: 270px;
+            height: 22px;
+            background: linear-gradient(to bottom, #ffffff, #dcdcdc);
+            border-radius: 50%; 
+            margin-top: -14px; 
+            transform: translateY(-150vh);
+            opacity: 0;
+            z-index: 2;
+            box-shadow: 0 12px 25px rgba(194, 24, 91, 0.25); 
+        }
+
+        @keyframes dropBounceLayer {
+            0% { transform: translateY(-150vh); opacity: 0; }
+            60% { transform: translateY(15px); opacity: 1; }
+            80% { transform: translateY(-5px); }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes dropSquishIcing {
+            0% { transform: translateY(-150vh) scaleY(1); opacity: 0; }
+            60% { transform: translateY(15px) scaleY(0.7); opacity: 1; }
+            80% { transform: translateY(-5px) scaleY(1.05); }
+            100% { transform: translateY(0) scaleY(1); opacity: 1; }
+        }
+
+        @keyframes flicker {
+            0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+            25% { transform: scale(1.1) rotate(-2deg); opacity: 0.9; }
+            50% { transform: scale(0.9) rotate(2deg); opacity: 0.8; }
+            75% { transform: scale(1.05) rotate(1deg); opacity: 0.95; }
+        }
+        
+        @keyframes ignite {
+            from { opacity: 0; transform: scale(0); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .animate-drop-plate { animation: dropBounceLayer 0.8s cubic-bezier(0.25, 1, 0.5, 1) forwards 0.2s; }
+        .animate-drop-layer-1 { animation: dropBounceLayer 0.8s cubic-bezier(0.25, 1, 0.5, 1) forwards 0.4s; }
+        .animate-drop-layer-2 { animation: dropBounceLayer 0.8s cubic-bezier(0.25, 1, 0.5, 1) forwards 0.6s; }
+        .animate-drop-layer-3 { animation: dropBounceLayer 0.8s cubic-bezier(0.25, 1, 0.5, 1) forwards 0.8s; }
+        .animate-drop-icing { animation: dropSquishIcing 0.8s cubic-bezier(0.25, 1, 0.5, 1) forwards 1.0s; }
+        .animate-drop-candle { animation: dropBounceLayer 0.8s cubic-bezier(0.25, 1, 0.5, 1) forwards 1.3s; }
+        .animate-ignite { animation: ignite 0.5s ease forwards 1.8s, flicker 0.2s infinite alternate 2.3s; }
+
+        /* =========================================
+           إصلاح تجاوب الخط (Responsive Fix)
+           ========================================= */
+        .message {
+            font-family: 'Great Vibes', cursive;
+            font-size: clamp(2.8rem, 8vw, 4.5rem); /* تحسين الحجم للموبايل */
+            color: #c2185b; 
+            text-align: center;
+            text-shadow: 2px 2px 5px rgba(255, 255, 255, 0.7); 
+            padding: 10px;
+            line-height: 1.3;
+            min-height: 80px;
+            z-index: 10;
+            width: 100%;
+            max-width: 95vw;
+        }
+
+        /* كلاس الكلمة: يمنع انقسام الكلمة الواحدة لسطرين */
+        .message .word {
+            display: inline-block;
+            white-space: nowrap; /* سر التجاوب! الكلمة تظل قطعة واحدة */
+            margin-right: 0.35em; /* مسافة بين الكلمات */
+        }
+        
+        .message .word:last-child {
+            margin-right: 0;
+        }
+
+        /* كلاس الحرف: تأثير الكتابة العادي */
+        .message .char {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(10px) scale(0.9);
+        }
+
+        @keyframes writeLetter {
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* رسم القلب */
+        .heart-icon {
+            display: inline-block;
+            vertical-align: middle;
+            margin-left: 5px;
+            overflow: visible;
+            opacity: 0;
+            transform: translateY(10px) scale(0.9);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        
+        .heart-icon.show {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        .heart-icon path {
+            fill: transparent;
+            stroke: #c2185b;
+            stroke-width: 26; 
+            stroke-dasharray: 2500;
+            stroke-dashoffset: 2500;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            filter: drop-shadow(2px 2px 3px rgba(255, 255, 255, 0.7));
+        }
+
+        .heart-icon.draw path {
+            animation: drawHeartPath 2.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        
+        @keyframes drawHeartPath {
+            to { stroke-dashoffset: 0; }
+        }
+
+        .particle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        @keyframes pop {
+            0% { transform: translate(0, 0) scale(0); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(1); opacity: 0; }
+        }
+
+        /* البطاقة الاحتفالية */
+        .card-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(247, 178, 194, 0.4);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 1000;
+            transition: opacity 0.4s ease;
+        }
+
+        .card-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .celebration-card {
+            background-color: #fffafb;
+            border-radius: 20px;
+            padding: 40px 30px;
+            max-width: 90%;
+            width: 420px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(194, 24, 91, 0.15), 0 5px 15px rgba(0,0,0,0.05);
+            position: relative;
+            transform: scale(0.8) translateY(30px);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid rgba(194, 24, 91, 0.2);
+            overflow: hidden;
+        }
+
+        .card-overlay.active .celebration-card {
+            transform: scale(1) translateY(0);
+        }
+
+        .card-close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 28px;
+            color: #d18a9d;
+            cursor: pointer;
+            border: none;
+            background: none;
+            transition: color 0.3s, transform 0.3s;
+            z-index: 10;
+            padding: 0;
+            line-height: 1;
+        }
+
+        .card-close-btn:hover {
+            color: #c2185b;
+            transform: rotate(90deg);
+        }
+
+        .card-title {
+            font-family: 'Great Vibes', cursive;
+            font-size: 3.5rem;
+            color: #c2185b;
+            margin-bottom: 15px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .card-text {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 1.15rem;
+            color: #6a4a52;
+            line-height: 1.8;
+            direction: rtl;
+            position: relative;
+            z-index: 2;
+        }
+
+        .floral-deco {
+            position: absolute;
+            width: 90px;
+            height: 90px;
+            opacity: 0.85;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .floral-top-left { top: -10px; left: -10px; }
+        .floral-bottom-right { bottom: -10px; right: -10px; transform: rotate(180deg); }
+    </style>
+</head>
+<body>
+
+    <svg style="width:0; height:0; position:absolute;" aria-hidden="true" focusable="false">
+        <defs>
+            <filter id="goo">
+                <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="blur" />
+                <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7" result="goo" />
+                <feBlend in="SourceGraphic" in2="goo" />
+            </filter>
+        </defs>
+    </svg>
+
+    <div class="bg-particles" id="parallaxBg"></div>
+
+    <div class="cake-container" id="cakeContainer" title="اضغط على الكيكة لفتح هديتك!">
+        <div class="candle-container animate-drop-candle">
+            <div class="flame animate-ignite" id="flame"></div>
+            <div class="candle"></div>
+        </div>
+
+        <div class="icing-wrapper animate-drop-icing" id="icingWrapper">
+            <div class="icing"></div>
+            <div class="drip drip-1"></div>
+            <div class="drip drip-2"></div>
+            <div class="drip drip-3"></div>
+            <div class="drip drip-4"></div>
+            <div class="drip drip-5"></div>
+            <div class="drip drip-6"></div>
+        </div>
+
+        <div class="layer layer-top animate-drop-layer-3"></div>
+        <div class="layer layer-middle animate-drop-layer-2"></div>
+        <div class="layer layer-bottom animate-drop-layer-1"></div>
+        
+        <div class="plate animate-drop-plate"></div>
+    </div>
+
+    <h1 class="message" id="birthdayText"></h1>
+
+    <div class="card-overlay" id="cardOverlay">
+        <div class="celebration-card">
+            <button class="card-close-btn" id="closeCardBtn">&times;</button>
+            <svg class="floral-deco floral-top-left" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M10 10 C 30 5, 50 20, 45 45 C 20 50, 5 30, 10 10 Z" fill="#f7b2c2" opacity="0.6"/>
+                <path d="M45 45 C 65 40, 80 55, 75 80 C 50 85, 35 65, 45 45 Z" fill="#e58598" opacity="0.8"/>
+                <path d="M10 80 C 5 60, 20 40, 45 45 C 40 65, 25 80, 10 80 Z" fill="#c2185b" opacity="0.9"/>
+                <path d="M45 45 C 50 20, 70 5, 90 10 C 85 30, 70 50, 45 45 Z" fill="#c2185b" opacity="0.7"/>
+                <path d="M0 0 Q 50 50 100 100" stroke="#d18a9d" stroke-width="1.5" stroke-linecap="round"/>
+                <circle cx="45" cy="45" r="4" fill="#f9ca24" />
+            </svg>
+            <h2 class="card-title">Zahra</h2>
+            <div class="card-text">
+                لكِ في يوم ميلادكِ أرق الأمنيات.. 🌸<br><br>
+                زهرةٌ أنتِ تفوح بالحب والرقة والجمال. <br>
+                كل عام وأنتِ النور الذي يضيء أيامنا، <br>
+                أتمنى لكِ عاماً مليئاً بالسعادة وتحقيق الأحلام.<br><br>
+                <strong>عيد ميلاد سعيد! </strong>
+            </div>
+            <svg class="floral-deco floral-bottom-right" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M10 10 C 30 5, 50 20, 45 45 C 20 50, 5 30, 10 10 Z" fill="#f7b2c2" opacity="0.6"/>
+                <path d="M45 45 C 65 40, 80 55, 75 80 C 50 85, 35 65, 45 45 Z" fill="#e58598" opacity="0.8"/>
+                <path d="M10 80 C 5 60, 20 40, 45 45 C 40 65, 25 80, 10 80 Z" fill="#c2185b" opacity="0.9"/>
+                <path d="M45 45 C 50 20, 70 5, 90 10 C 85 30, 70 50, 45 45 Z" fill="#c2185b" opacity="0.7"/>
+                <path d="M0 0 Q 50 50 100 100" stroke="#d18a9d" stroke-width="1.5" stroke-linecap="round"/>
+                <circle cx="45" cy="45" r="4" fill="#f9ca24" />
+            </svg>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const flame = document.getElementById('flame');
+            const parallaxBg = document.getElementById('parallaxBg');
+            const cakeContainer = document.getElementById('cakeContainer');
+            const cardOverlay = document.getElementById('cardOverlay');
+            const closeCardBtn = document.getElementById('closeCardBtn');
+            const icingWrapper = document.getElementById('icingWrapper');
+            
+            setTimeout(() => {
+                icingWrapper.classList.add('animate-flow');
+            }, 1600);
+
+            const numBgParticles = 30;
+            for (let i = 0; i < numBgParticles; i++) {
+                const p = document.createElement('div');
+                p.classList.add('bg-particle');
+                if (Math.random() > 0.5) p.classList.add('bp-pink');
+                else p.classList.add('bp-white');
+                if (Math.random() > 0.7) p.classList.add('bp-square');
+                const size = Math.random() * 10 + 6; 
+                p.style.width = `${size}px`;
+                p.style.height = `${size}px`;
+                p.style.top = `${Math.random() * 100}%`;
+                p.style.left = `${Math.random() * 100}%`;
+                p.style.setProperty('--float-dist', `${Math.random() * 40 - 20}px`);
+                p.style.setProperty('--rot-start', `${Math.random() * 360}deg`);
+                p.style.setProperty('--rot-end', `${Math.random() * 360}deg`);
+                p.style.animation = `floatParticle ${Math.random() * 3 + 3}s ease-in-out infinite alternate`;
+                p.style.animationDelay = `${Math.random() * 2}s`;
+                parallaxBg.appendChild(p);
+            }
+
+            const moveBg = (x, y) => {
+                const xAxis = (window.innerWidth / 2 - x) / 40;
+                const yAxis = (window.innerHeight / 2 - y) / 40;
+                parallaxBg.style.transform = `translate(${xAxis}px, ${yAxis}px)`;
+            };
+            document.addEventListener('mousemove', (e) => moveBg(e.pageX, e.pageY));
+            document.addEventListener('touchmove', (e) => moveBg(e.touches[0].pageX, e.touches[0].pageY));
+            
+            const messageContainer = document.getElementById('birthdayText');
+            const textToType = "Happy Birthday Zahra"; 
+            messageContainer.innerHTML = ''; 
+
+            Promise.all([
+                new Promise(resolve => setTimeout(resolve, 3200)), 
+                document.fonts.ready
+            ]).then(() => {
+                // تجميع الحروف في "كلمات" لمنع انكسار الكلمة في سطرين (Responsive Fix)
+                const words = textToType.split(' ');
+                const charSpans = [];
+
+                words.forEach((word) => {
+                    const wordSpan = document.createElement('span');
+                    wordSpan.className = 'word'; // استخدام كلاس الكلمة
+                    
+                    for (let char of word) {
+                        const charSpan = document.createElement('span');
+                        charSpan.className = 'char'; // استخدام كلاس الحرف
+                        charSpan.textContent = char;
+                        wordSpan.appendChild(charSpan);
+                        charSpans.push(charSpan);
+                    }
+                    messageContainer.appendChild(wordSpan);
+                });
+
+                let i = 0;
+                const typingInterval = setInterval(() => {
+                    if (i < charSpans.length) {
+                        charSpans[i].style.animation = 'writeLetter 0.2s ease forwards';
+                        i++;
+                    } else {
+                        clearInterval(typingInterval);
+                        
+                        const heartSVG = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+                        heartSVG.setAttribute("viewBox", "0 0 550 600");
+                        heartSVG.setAttribute("class", "heart-icon");
+                        heartSVG.style.width = "1.5em"; 
+                        heartSVG.style.height = "1.5em";
+                        
+                        const heartPath1 = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                        heartPath1.setAttribute("d", "M 250 140 C 120 40, 20 200, 80 340 C 120 430, 200 480, 220 500 C 240 520, 230 550, 210 550 C 190 550, 185 520, 220 500 C 270 470, 360 380, 420 280 C 490 160, 400 40, 310 80 C 280 95, 260 120, 250 140");
+                        heartSVG.appendChild(heartPath1);
+
+                        const heartPath2 = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                        heartPath2.setAttribute("d", "M 270 180 C 360 140, 410 230, 330 350");
+                        heartPath2.style.animationDelay = "0.7s"; 
+                        heartSVG.appendChild(heartPath2);
+                        
+                        // إضافة القلب لآخر كلمة (Zahra) عشان يفضل معاها دايماً في نفس السطر
+                        messageContainer.lastChild.appendChild(heartSVG);
+                        
+                        requestAnimationFrame(() => {
+                            heartSVG.classList.add('show', 'draw');
+                        });
+
+                        setTimeout(() => {
+                            cakeContainer.classList.add('cake-interactive');
+                        }, 1500);
+                    }
+                }, 120); 
+            });
+
+            flame.addEventListener('animationstart', (e) => {
+                if (e.animationName === 'ignite') {
+                    createParticles();
+                }
+            });
+
+            function createParticles() {
+                const container = document.getElementById('cakeContainer');
+                const flameRect = flame.getBoundingClientRect();
+                const containerRect = container.getBoundingClientRect();
+                const originX = flameRect.left - containerRect.left + (flameRect.width / 2);
+                const originY = flameRect.top - containerRect.top;
+                const colors = ['#f9ca24', '#f0932b', '#fff', '#e58598'];
+                
+                for (let i = 0; i < 25; i++) {
+                    const particle = document.createElement('div');
+                    particle.classList.add('particle');
+                    particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    particle.style.left = `${originX}px`;
+                    particle.style.top = `${originY}px`;
+                    const angle = Math.random() * Math.PI * 2;
+                    const distance = 40 + Math.random() * 80;
+                    particle.style.setProperty('--tx', `${Math.cos(angle) * distance}px`);
+                    particle.style.setProperty('--ty', `${Math.sin(angle) * distance}px`);
+                    particle.style.animation = `pop 0.8s ease-out forwards`;
+                    container.appendChild(particle);
+                    setTimeout(() => particle.remove(), 800);
+                }
+            }
+
+            cakeContainer.addEventListener('click', () => {
+                cakeContainer.style.transform = 'scale(calc(var(--cake-scale) * 0.95))';
+                setTimeout(() => cakeContainer.style.transform = 'scale(var(--cake-scale))', 150);
+                cardOverlay.classList.add('active');
+            });
+
+            closeCardBtn.addEventListener('click', () => cardOverlay.classList.remove('active'));
+            cardOverlay.addEventListener('click', (e) => {
+                if (e.target === cardOverlay) cardOverlay.classList.remove('active');
+            });
+        });
+    </script>
+</body>
+</html>
